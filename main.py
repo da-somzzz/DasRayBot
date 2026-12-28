@@ -1,9 +1,10 @@
 import csv
 import os
 import random
-from zoneinfo import ZoneInfo
-import discord
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+import discord
 from discord.ext import commands, tasks
 from dotenv import load_dotenv
 
@@ -12,7 +13,8 @@ load_dotenv()
 
 MEMBER_COUNT = "./assets/count.csv"
 TOKEN = os.getenv("DISCORD_TOKEN")
-
+WORDS_ENTRY = os.getenv("SPECIAL_WORDS")
+WORDS = [item for item in WORDS_ENTRY.split(",") if item.strip()]
 # Configure bot intents
 intents = discord.Intents.default()
 intents.message_content = True
@@ -26,13 +28,21 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 @bot.event
 async def on_ready():
     print(f"Logged in as {bot.user}")
-    print("")
-    print("  ____             ____             ____        ")
-    print(" |  _ \\  __ _ ___ |  _ \\  __ _  ___/ __ \\ _ __  ")
-    print(" | | | |/ _` / __|| |_) |/ _` |/ _ \\ / _` | '_ \\ ")
-    print(" | |_| | (_| \\__ \\|  _ <| (_| | (_) | (_| | |_) |")
-    print(" |____/ \\__,_|___/|_| \\_\\\\__,_|\\___/ \\__,_| .__/ ")
-    print("                                          |_|    ")
+    print(r"""
+     ________  ________      ___    ___ ________  ________  ________
+    |\   __  \|\   __  \    |\  \  /  /|\   ___ \|\   __  \|\   ____\
+    \ \  \|\  \ \  \|\  \   \ \  \/  / | \  \_|\ \ \  \|\  \ \  \___|_
+     \ \   _  _\ \   __  \   \ \    / / \ \  \ \\ \ \   __  \ \_____  \
+      \ \  \\  \\ \  \ \  \   \/   / /   \ \  \_\\ \ \  \ \  \|____|\  \
+       \ \__\\ _\\ \__\ \__\__/   / /     \ \_______\ \__\ \__\____\_\  \
+        \|__|\|__|\|__|\|__|\____/ /       \|_______|\|__|\|__|\_________\
+                           \|____|/                           \|_________|
+    """)
+    print("+---------------------------------+")
+    print("|  RayDas Discord Bot             |")
+    print("|  Status : Initializing...       |")
+    print("|  Version: 1.0.0                 |")
+    print("+---------------------------------+")
     print("")
     print("Bot is ready!")
 
@@ -99,7 +109,10 @@ async def before_log_online_users():
 @commands.is_owner()
 async def download_logs(ctx):
     await ctx.send(file=discord.File(MEMBER_COUNT))
-#hello riksha
+
+
+# hello riksha
+
 
 @bot.command()
 async def ping(ctx):
@@ -146,27 +159,9 @@ async def checkperms(ctx):
     print("================================\n")
 
 
-# To anyone reading this, please don't read the array below. It is just a joke.
-# I am warning you, DON'T READ THE ARRAY BELOW. YOU WILL BE RESPONSIBLE FOR IT.
-gali = [
-    "gandu",
-    "madarchod",
-    "bhosdike",
-    "chutiya",
-    "harami",
-    "randi",
-    "bhenchod",
-    "lodu",
-    "lund",
-    "chodu",
-    "gali kere ditam be?",
-    "Sala bokka choda tor dudh er kosom tor moto leura choda ami deksi na",
-]
-
-
 @bot.command()
 async def galide(ctx):
-    await ctx.send(random.choice(gali))
+    await ctx.send(random.choice(WORDS))
 
 
 # audio stuff
@@ -330,17 +325,21 @@ async def soundlist(ctx):
     response = response + "```"
     await ctx.send(f"Available audio files: \n {response}")
 
-coin=["Heads", "Tails"]
+
+coin = ["Heads", "Tails"]
+
 
 @bot.command()
 async def coinflip(ctx):
     result = random.choice(coin)
     await ctx.send(f"The coin landed on: **{result}**")
 
+
 @bot.command()
 async def diceroll(ctx):
     result = random.randint(1, 6)
     await ctx.send(f"The dice rolled: **{result}**")
+
 
 @bot.command()
 @commands.has_permissions(manage_messages=True)
@@ -348,6 +347,7 @@ async def diceroll(ctx):
 async def delete(ctx, amount: int):
     deleted = await ctx.channel.purge(limit=amount + 1)
     await ctx.send(f"Deleted {len(deleted) - 1} messages.", delete_after=3)
+
 
 # Run bot
 if not TOKEN:
